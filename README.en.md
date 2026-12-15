@@ -23,11 +23,17 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1 -Port 7682 -
 
 ## Daily use
 
-- Type a command in the bottom input box and tap **Send**. The toolbar gives you Ctrl+C, Esc, Tab, arrow keys, and Enter. On a desktop, you can click the terminal and type directly.
+- Tap the input bar to open the multiline editor. You can write commands or send plain text to the active SSH session or other interactive program. **Paste only** sends the text; **Send** also presses Enter. Collapsing the editor keeps your draft. On a desktop, you can type directly in the terminal or use Shift+Enter for a new line in the editor.
 - The page opens one PowerShell session on the PC. Only one page controls it at a time. The process keeps running while you switch networks or close the page, and recent output is replayed on reconnect. If you exit PowerShell, select **Connect** to start a new session.
 - The **PowerShell Web Terminal** scheduled task starts the service when you sign in to Windows. Locking the PC leaves the service running. After a reboot, sign in to Windows to start the service again. A reboot also ends the old PowerShell session. Leave the PC awake and online when you go out.
 - The service runs with your regular Windows user permissions and loads your existing Windows PowerShell profile, including Conda if configured there. If the profile causes a problem, rerun setup with `-NoProfile`. To use PowerShell 7, install it and rerun setup with `-PowerShell7`.
 - The backend listens on `127.0.0.1` and checks the login supplied by Tailscale Serve. [Tailscale Serve identity checks](https://tailscale.com/docs/features/tailscale-serve)
+
+## Command and text shortcuts
+
+Copy `shortcuts.example.json` to `shortcuts.local.json`, edit it, and rerun setup. A `command` button fills the editor so you can review and send the command. A `text` button types a saved string into the current terminal prompt and leaves Enter for you to press. If using a shortcut at a password prompt, check the prompt first. Other interactive programs may echo the text.
+
+Git ignores `shortcuts.local.json`. To migrate your shortcuts, copy that file privately. The page receives the label for a text shortcut, and the backend types the saved value into the terminal.
 
 ## Troubleshooting and removal
 
@@ -37,7 +43,7 @@ To remove the route and scheduled task, run the following in PowerShell. Substit
 
 ```powershell
 tailscale serve --https=443 off
-Stop-ScheduledTask -TaskName 'PowerShell Web Terminal'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\stop.ps1
 Unregister-ScheduledTask -TaskName 'PowerShell Web Terminal' -Confirm:$false
 ```
 

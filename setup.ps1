@@ -44,17 +44,7 @@ if ($listener -and (!$mapping -or $publicMapping.Value -or $mapping.Value.Handle
     throw "Tailscale port $HttpsPort is in use. Choose a different -HttpsPort."
 }
 
-$task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
-if ($task -and $task.Actions.WorkingDirectory -ne $PSScriptRoot) {
-    throw "A task named '$taskName' already points to a different copy. Remove the old task first."
-}
-if ($task.State -eq 'Running') {
-    Stop-ScheduledTask -TaskName $taskName
-    for ($attempt = 0; $attempt -lt 10; $attempt++) {
-        if ((Get-ScheduledTask -TaskName $taskName).State -ne 'Running') { break }
-        Start-Sleep -Milliseconds 300
-    }
-}
+& (Join-Path $PSScriptRoot 'stop.ps1')
 if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) {
     throw "Local port $Port is in use. Choose a different -Port."
 }

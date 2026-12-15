@@ -20,6 +20,18 @@
     </header>
     <main id="terminal" aria-label="PowerShell"></main>
     <footer>
+      <div id="shortcuts" hidden></div>
+      <div id="composer-bar">
+        <button id="toggle" type="button" aria-expanded="false" aria-controls="composer"></button>
+      </div>
+      <form id="composer" hidden>
+        <label id="command-label" for="command" class="visually-hidden"></label>
+        <textarea id="command" rows="3" maxlength="12000" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <div class="composer-actions">
+          <button id="paste" type="button" disabled></button>
+          <button id="send" type="submit" disabled></button>
+        </div>
+      </form>
       <div id="keys">
         <button type="button" data-key="interrupt">Ctrl+C</button>
         <button type="button" data-key="escape">Esc</button>
@@ -28,11 +40,6 @@
         <button type="button" data-key="down" aria-label="↓">↓</button>
         <button type="button" data-key="enter">Enter</button>
       </div>
-      <form id="composer">
-        <input id="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
-        <label id="command-label" for="command" hidden></label>
-        <button id="send" type="submit" disabled></button>
-      </form>
     </footer>
   </body>
 </html>

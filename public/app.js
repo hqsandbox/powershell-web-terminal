@@ -2,12 +2,14 @@ const messages = {
   zh: {
     connecting: '连接中', live: '已连接', disconnected: '连接已断开',
     exited: 'PowerShell 已退出', replaced: '会话已在另一页面打开', failed: 'PowerShell 启动失败',
-    reconnect: '连接', send: '发送', command: '输入 PowerShell 命令', language: 'English',
+    reconnect: '连接', send: '发送', paste: '仅粘贴', command: '输入文字或命令',
+    collapse: '收起输入框', quickText: '快捷文字', language: 'English',
   },
   en: {
     connecting: 'Connecting', live: 'Connected', disconnected: 'Disconnected',
     exited: 'PowerShell exited', replaced: 'Session opened elsewhere', failed: 'PowerShell failed to start',
-    reconnect: 'Connect', send: 'Send', command: 'Enter a PowerShell command', language: '中文',
+    reconnect: 'Connect', send: 'Send', paste: 'Paste only', command: 'Type text or a command',
+    collapse: 'Hide input', quickText: 'Quick text', language: '中文',
   },
 };
 
@@ -15,13 +17,18 @@ const terminalElement = document.querySelector('#terminal');
 const status = document.querySelector('#status');
 const connectButton = document.querySelector('#connect');
 const languageButton = document.querySelector('#language');
+const shortcutBar = document.querySelector('#shortcuts');
+const toggle = document.querySelector('#toggle');
+const composer = document.querySelector('#composer');
 const input = document.querySelector('#command');
+const paste = document.querySelector('#paste');
 const submit = document.querySelector('#send');
-const shortcuts = { interrupt: '\x03', escape: '\x1b', tab: '\t', up: '\x1b[A', down: '\x1b[B', enter: '\r' };
+const keys = { interrupt: '\x03', escape: '\x1b', tab: '\t', up: '\x1b[A', down: '\x1b[B', enter: '\r' };
 let language = localStorage.getItem('language') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
 let socket;
 let state = 'connecting';
 let retry;
+let shortcuts = [];
 
 const terminal = new Terminal({
   fontFamily: '"Cascadia Mono", Consolas, monospace',
@@ -44,8 +51,44 @@ function render() {
   document.querySelector('#command-label').textContent = text.command;
   languageButton.textContent = text.language;
   submit.textContent = text.send;
+  paste.textContent = text.paste;
   submit.disabled = state !== 'live';
+  paste.disabled = state !== 'live';
   for (const button of document.querySelectorAll('#keys button')) button.disabled = state !== 'live';
+  renderToggle();
+  renderShortcuts();
+}
+
+function renderToggle() {
+  const text = messages[language];
+  toggle.setAttribute('aria-expanded', String(!composer.hidden));
+  toggle.textContent = composer.hidden ? (input.value.trim() || text.command) : text.collapse;
+}
+
+function setComposer(open) {
+  composer.hidden = !open;
+  renderToggle();
+  if (open) input.focus();
+}
+
+function renderShortcuts() {
+  shortcutBar.hidden = shortcuts.length === 0;
+  shortcutBar.replaceChildren(...shortcuts.map(({ id, type, label, command }) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label || command || messages[language].quickText;
+    button.disabled = type === 'text' && state !== 'live';
+    button.addEventListener('click', () => {
+      if (type === 'text') {
+        send({ type: 'text', id });
+      } else {
+        if (input.value !== command) input.value = input.value ? input.value + '\n' + command : command;
+        setComposer(true);
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    });
+    return button;
+  }));
 }
 
 function send(message) {
@@ -80,14 +123,38 @@ function connect() {
 terminal.onData((data) => send({ type: 'input', data }));
 new ResizeObserver(resize).observe(terminalElement);
 document.querySelector('#keys').addEventListener('click', ({ target }) => {
-  const key = shortcuts[target.dataset.key];
+  const key = keys[target.dataset.key];
   if (key) send({ type: 'input', data: key });
 });
-document.querySelector('#composer').addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (state !== 'live' || !input.value.trim()) return;
-  send({ type: 'input', data: input.value + '\r' });
+
+function sendDraft(enter) {
+  if (state !== 'live' || !input.value) return;
+  const connection = socket;
+  terminal.paste(input.value);
+  if (enter) {
+    setTimeout(() => {
+      if (socket === connection) send({ type: 'input', data: '\r' });
+    }, 45);
+  }
   input.value = '';
+  renderToggle();
+}
+
+composer.addEventListener('submit', (event) => {
+  event.preventDefault();
+  sendDraft(true);
+});
+paste.addEventListener('click', () => sendDraft(false));
+toggle.addEventListener('click', () => setComposer(composer.hidden));
+input.addEventListener('keydown', (event) => {
+  if (event.isComposing) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    setComposer(false);
+  } else if (event.key === 'Enter' && !event.shiftKey && !matchMedia('(pointer: coarse)').matches) {
+    event.preventDefault();
+    sendDraft(true);
+  }
 });
 languageButton.addEventListener('click', () => {
   language = language === 'zh' ? 'en' : 'zh';
@@ -95,4 +162,8 @@ languageButton.addEventListener('click', () => {
   render();
 });
 connectButton.addEventListener('click', connect);
+fetch('/shortcuts.json')
+  .then((response) => response.ok ? response.json() : [])
+  .then((entries) => { shortcuts = entries; renderShortcuts(); })
+  .catch(() => {});
 connect();

@@ -5,6 +5,16 @@ import * as pty from 'node-pty';
 import { WebSocket, WebSocketServer } from 'ws';
 
 const config = JSON.parse(readFileSync(new URL('./config.local.json', import.meta.url), 'utf8'));
+const shortcutsFile = new URL('./shortcuts.local.json', import.meta.url);
+let shortcuts = [];
+try {
+  const entries = JSON.parse(readFileSync(shortcutsFile, 'utf8'));
+  shortcuts = entries.filter((entry) =>
+    (entry.type === 'command' || entry.type === 'text') && typeof entry.value === 'string');
+} catch (error) {
+  if (error.code !== 'ENOENT') throw new Error('Invalid shortcuts.local.json.');
+}
+
 const { login, origin, port, shell, directory, noProfile } = config;
 if (!login || !origin || !shell || !directory || !Number.isInteger(port)) {
   throw new Error('Invalid local configuration. Run setup.ps1.');
@@ -18,6 +28,12 @@ const assets = new Map([
   ['/xterm.css', [require.resolve('@xterm/xterm/css/xterm.css'), 'text/css; charset=utf-8']],
   ['/addon-fit.js', [require.resolve('@xterm/addon-fit'), 'text/javascript; charset=utf-8']],
 ].map(([path, [file, type]]) => [path, { type, body: readFileSync(file) }]));
+assets.set('/shortcuts.json', {
+  type: 'application/json; charset=utf-8',
+  body: JSON.stringify(shortcuts.map(({ type, label, value }, id) => ({
+    id, type, label: label || undefined, command: type === 'command' ? value : undefined,
+  }))),
+});
 
 const historyLimit = 128 * 1024;
 const outputLimit = 256 * 1024;
@@ -97,6 +113,11 @@ sockets.on('connection', (client) => {
     }
     if (message?.type === 'input' && typeof message.data === 'string') {
       session?.write(message.data);
+      return;
+    }
+    if (message?.type === 'text' && Number.isInteger(message.id)) {
+      const shortcut = shortcuts[message.id];
+      if (shortcut?.type === 'text') session?.write(shortcut.value);
       return;
     }
     if (message?.type !== 'size' || !Number.isInteger(message.cols) || !Number.isInteger(message.rows)

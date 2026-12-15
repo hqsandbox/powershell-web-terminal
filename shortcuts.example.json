@@ -1,0 +1,4 @@
+[
+  { "type": "command", "value": "ssh user@example-host" },
+  { "type": "text", "label": "常用文字 / Quick text", "value": "example text" }
+]

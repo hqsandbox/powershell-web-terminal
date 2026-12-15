@@ -23,11 +23,17 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1 -Port 7682 -
 
 ## 日常使用
 
-- 用底部输入框输入命令，点「发送」；工具栏提供 Ctrl+C、Esc、Tab、方向键和 Enter。在电脑上也可以直接点击终端输入。
+- 点底部输入条展开多行编辑框，可以写命令，也可以向当前的 SSH 或其他交互程序发送普通文本。「仅粘贴」把文本贴进当前会话，「发送」还会按 Enter。收起编辑框时会保留草稿。电脑上可以直接点终端输入，也可以在编辑框用 Shift+Enter 换行。
 - 网页为这台电脑开一个 PowerShell 会话。同一时刻一个网页控制会话。手机切网络或关网页后，PowerShell 进程继续运行；重连时显示近期输出。退出 PowerShell 后，可以点「连接」开启新会话。
 - Windows 登录时，「PowerShell Web Terminal」计划任务会启动网页服务。锁屏后可继续使用。电脑重启后要先登录 Windows，之前的 PowerShell 进程也需要重新启动。出门前保持电脑开机、连接网络且不进入睡眠。
 - 服务使用当前 Windows 用户的常规权限运行，PowerShell 会加载该账户已有的配置文件，包括其中的 Conda 初始化。配置文件有问题时，可以加 `-NoProfile` 重新安装。需要 PowerShell 7 时，可先安装它，再用 `-PowerShell7` 重新运行配置脚本。
 - 后端只监听 `127.0.0.1`，并校验 Tailscale Serve 提供的登录名。 [Tailscale Serve 身份校验](https://tailscale.com/docs/features/tailscale-serve)
+
+## 快捷命令和快捷文字
+
+把 `shortcuts.example.json` 复制为 `shortcuts.local.json`，编辑后重新运行安装脚本。`command` 按钮会把命令填入编辑框，你可以修改再发送。`text` 按钮会把文字直接输入当前终端，按 Enter 前保持在当前提示处。用在密码提示时，先确认终端正在等待输入；普通终端程序可能回显所输文字。
+
+`shortcuts.local.json` 由 Git 忽略，换电脑时可以私下复制这份文件。网页只接收快捷文字的标签，内容由本机服务写入终端。
 
 ## 排查和移除
 
@@ -37,7 +43,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1 -Port 7682 -
 
 ```powershell
 tailscale serve --https=443 off
-Stop-ScheduledTask -TaskName 'PowerShell Web Terminal'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\stop.ps1
 Unregister-ScheduledTask -TaskName 'PowerShell Web Terminal' -Confirm:$false
 ```
 

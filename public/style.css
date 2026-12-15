@@ -33,6 +33,15 @@ h1 { margin: 0; font-size: 1rem; }
 #status { flex: 1; color: #bac7ca; font-size: .85rem; }
 #status[data-state="live"] { color: #86e3bb; }
 main { overflow: hidden; padding: 10px 6px 4px 10px; }
+[hidden] { display: none !important; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 
 footer {
   padding-top: 8px;
@@ -40,11 +49,16 @@ footer {
   border-top: 1px solid #2c3841;
 }
 
-#keys, form { display: flex; gap: 6px; }
-#keys { margin-bottom: 7px; }
+#keys, #shortcuts, .composer-actions { display: flex; gap: 6px; }
+#keys { margin-top: 7px; }
 #keys button { flex: 1; padding-inline: 3px; }
+#shortcuts { flex-wrap: wrap; margin-bottom: 7px; }
+#shortcuts button { min-height: 34px; font-size: .85rem; }
+#toggle { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 18px; }
+#composer { display: grid; gap: 6px; margin-top: 6px; }
+.composer-actions { justify-content: flex-end; }
 
-button, input {
+button, textarea {
   font: inherit;
   color: inherit;
   min-height: 40px;
@@ -55,6 +69,6 @@ button, input {
 
 button { padding-inline: 10px; cursor: pointer; }
 button:disabled { opacity: .45; cursor: default; }
-button:focus-visible, input:focus-visible { outline: 2px solid #86e3bb; outline-offset: 1px; }
-input { flex: 1; min-width: 0; padding-inline: 10px; font-size: 16px; background: #101418; }
+button:focus-visible, textarea:focus-visible { outline: 2px solid #86e3bb; outline-offset: 1px; }
+textarea { min-width: 0; max-height: 34dvh; resize: vertical; padding: 9px 10px; font-size: 16px; background: #101418; }
 #send { background: #86e3bb; color: #10231c; border-color: #86e3bb; font-weight: 650; }
