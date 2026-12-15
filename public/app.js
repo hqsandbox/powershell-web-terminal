@@ -3,13 +3,13 @@ const messages = {
     connecting: '连接中', live: '已连接', disconnected: '连接已断开',
     exited: 'PowerShell 已退出', replaced: '会话已在另一页面打开', failed: 'PowerShell 启动失败',
     reconnect: '连接', send: '发送', paste: '仅粘贴', command: '输入文字或命令',
-    collapse: '收起输入框', quickText: '快捷文字', language: 'English',
+    collapse: '收起输入框', quickText: '快捷文字', detach: '脱离 tmux', language: 'English',
   },
   en: {
     connecting: 'Connecting', live: 'Connected', disconnected: 'Disconnected',
     exited: 'PowerShell exited', replaced: 'Session opened elsewhere', failed: 'PowerShell failed to start',
     reconnect: 'Connect', send: 'Send', paste: 'Paste only', command: 'Type text or a command',
-    collapse: 'Hide input', quickText: 'Quick text', language: '中文',
+    collapse: 'Hide input', quickText: 'Quick text', detach: 'Detach tmux', language: '中文',
   },
 };
 
@@ -23,7 +23,11 @@ const composer = document.querySelector('#composer');
 const input = document.querySelector('#command');
 const paste = document.querySelector('#paste');
 const submit = document.querySelector('#send');
-const keys = { interrupt: '\x03', eof: '\x04', escape: '\x1b', tab: '\t', up: '\x1b[A', down: '\x1b[B', enter: '\r' };
+const detachButton = document.querySelector('[data-key="detach"]');
+const keys = {
+  interrupt: '\x03', eof: '\x04', escape: '\x1b', tab: '\t',
+  up: '\x1b[A', down: '\x1b[B', enter: '\r', detach: '\x02d',
+};
 let language = localStorage.getItem('language') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
 let socket;
 let state = 'connecting';
@@ -50,6 +54,7 @@ function render() {
   input.placeholder = text.command;
   document.querySelector('#command-label').textContent = text.command;
   languageButton.textContent = text.language;
+  detachButton.textContent = text.detach;
   submit.textContent = text.send;
   paste.textContent = text.paste;
   submit.disabled = state !== 'live';

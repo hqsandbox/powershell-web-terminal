@@ -50,8 +50,8 @@ footer {
 }
 
 #keys, #shortcuts, .composer-actions { display: flex; gap: 6px; }
-#keys { margin-top: 7px; }
-#keys button { flex: 1; padding-inline: 3px; }
+#keys { flex-wrap: wrap; margin-top: 7px; }
+#keys button { flex: 1; padding-inline: 3px; white-space: nowrap; }
 #shortcuts { flex-wrap: wrap; margin-bottom: 7px; }
 #shortcuts button { min-height: 34px; font-size: .85rem; }
 #toggle { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 18px; }
