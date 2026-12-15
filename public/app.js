@@ -23,7 +23,7 @@ const composer = document.querySelector('#composer');
 const input = document.querySelector('#command');
 const paste = document.querySelector('#paste');
 const submit = document.querySelector('#send');
-const keys = { interrupt: '\x03', escape: '\x1b', tab: '\t', up: '\x1b[A', down: '\x1b[B', enter: '\r' };
+const keys = { interrupt: '\x03', eof: '\x04', escape: '\x1b', tab: '\t', up: '\x1b[A', down: '\x1b[B', enter: '\r' };
 let language = localStorage.getItem('language') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
 let socket;
 let state = 'connecting';
