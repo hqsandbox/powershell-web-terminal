@@ -35,6 +35,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1 -Port 7682 -
 - 电脑开机并登录 Windows 后，在用户主目录的 PowerShell 里运行 `.\web-terminal.ps1` 即可启动网页终端并查看手机访问地址。如果计划任务已经启动服务，这条命令会直接显示地址。
 - 点底部输入条展开多行编辑框，可以写命令，也可以向当前的 SSH 或其他交互程序发送普通文本。「仅粘贴」把文本贴进当前会话，「发送」还会按 Enter。收起编辑框时会保留草稿。电脑上可以直接点终端输入，也可以在编辑框用 Shift+Enter 换行。
 - 在 tmux 里点「脱离 tmux」会发送默认前缀 Ctrl+B，再发送 d，会话继续在后台运行。
+- 「滚轮 ↑ / ↓」可以滚动终端历史。应用开启鼠标模式时，按钮会在你上次点过的终端位置发送鼠标滚轮事件。tmux 可用 `tmux set -g mouse on` 开启鼠标支持。
 - 网页为这台电脑开一个 PowerShell 会话。同一时刻一个网页控制会话。手机切网络或关网页后，PowerShell 进程继续运行；重连时显示近期输出。退出 PowerShell 后，可以点「连接」开启新会话。
 - Windows 登录时，「PowerShell Web Terminal」计划任务会启动网页服务。锁屏后可继续使用。电脑重启后要先登录 Windows，之前的 PowerShell 进程也需要重新启动。出门前保持电脑开机、连接网络且不进入睡眠。
 - 服务使用当前 Windows 用户的常规权限运行，PowerShell 会加载该账户已有的配置文件，包括其中的 Conda 初始化。配置文件有问题时，可以加 `-NoProfile` 重新安装。需要 PowerShell 7 时，可先安装它，再用 `-PowerShell7` 重新运行配置脚本。
