@@ -78,16 +78,15 @@ $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) 
     -RestartInterval (New-TimeSpan -Minutes 1)
 Register-ScheduledTask -TaskName $taskName -Action $action -Principal $principal `
     -Trigger $trigger -Settings $settings -Force | Out-Null
-Start-ScheduledTask -TaskName $taskName
-
-$health = $null
-for ($attempt = 0; $attempt -lt 20; $attempt++) {
-    $health = & curl.exe --silent --noproxy '*' --max-time 1 --output NUL --write-out '%{http_code}' $target
-    if ($health -eq '403') { break }
-    Start-Sleep -Milliseconds 500
-}
-if ($health -ne '403') { throw 'Local server did not start. Check .run\server-error.log.' }
+& (Join-Path $PSScriptRoot 'launch.ps1') -LocalOnly
 
 & $tailscale serve --bg "--https=$HttpsPort" $target
 if ($LASTEXITCODE -ne 0) { throw 'Tailscale Serve setup failed. Check the message above.' }
+$source = Join-Path $PSScriptRoot 'launch.ps1'
+$launcher = Join-Path $env:USERPROFILE 'web-terminal.ps1'
+if (!(Test-Path -LiteralPath $launcher)) {
+    Copy-Item -LiteralPath $source -Destination $launcher
+} elseif ((Get-FileHash -LiteralPath $source).Hash -ne (Get-FileHash -LiteralPath $launcher).Hash) {
+    Write-Warning "A different launcher already exists at $launcher. Run launch.ps1 from the repository."
+}
 Write-Host "Open $origin from the phone with Tailscale connected."

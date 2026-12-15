@@ -23,6 +23,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1 -Port 7682 -
 
 ## Daily use
 
+- After turning the PC on and signing in to Windows, run `.\web-terminal.ps1` from your home folder in PowerShell. It starts the terminal and prints the address to open on your phone. If the scheduled task has already started the service, it just prints the address.
 - Tap the input bar to open the multiline editor. You can write commands or send plain text to the active SSH session or other interactive program. **Paste only** sends the text; **Send** also presses Enter. Collapsing the editor keeps your draft. On a desktop, you can type directly in the terminal or use Shift+Enter for a new line in the editor.
 - The page opens one PowerShell session on the PC. Only one page controls it at a time. The process keeps running while you switch networks or close the page, and recent output is replayed on reconnect. If you exit PowerShell, select **Connect** to start a new session.
 - The **PowerShell Web Terminal** scheduled task starts the service when you sign in to Windows. Locking the PC leaves the service running. After a reboot, sign in to Windows to start the service again. A reboot also ends the old PowerShell session. Leave the PC awake and online when you go out.
